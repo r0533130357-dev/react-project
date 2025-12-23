@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+.my-confirm-btn {
+  background-color: #0D47A1 !important; /* כחול כהה */
+  color: white !important;              /* טקסט לבן */
+  border: none;
+}
+
+.my-cancel-btn {
+  background-color: #B71C1C !important; /* אדום כהה */
+  color: white !important;
+  border: none;
+}
+
+/* אופציונלי: שינוי צבע בהובר */
+.my-confirm-btn:hover {
+  background-color: #1565C0 !important;
+}
+
+.my-cancel-btn:hover {
+  background-color: #C62828 !important;
+}
+.my-purple-btn {
+  background-color: #44b448 !important; /* סגול יפה */
+  color: white !important;
+}
