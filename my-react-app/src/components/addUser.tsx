@@ -2,50 +2,102 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import type { NewUser } from "../models/auth";
 import { useUsers } from "../context/UsersContext";
+import { TextField, Button, Paper, Typography, Box, Container, Alert, Collapse } from "@mui/material"; // הוספתי Alert ו-Collapse
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
 
 const AddUser = () => {
   const navigate = useNavigate();
   const { addUser } = useUsers();
-
-  const { register, handleSubmit, formState: { errors } } = useForm<NewUser>();
+  
+  // 1. הוספתי את setError לפירוק
+  const { register, handleSubmit, setError, formState: { errors } } = useForm<NewUser>();
 
   const onSubmit = async (data: NewUser) => {
     try {
       await addUser(data);
-      navigate('/dashboard/users'); // חזרה לרשימת משתמשים
+      navigate('/dashboard/users');
     } catch (error) {
       console.error("Adding user failed", error);
+      // 2. תפסתי את השגיאה והגדרתי הודעה לשדה root
+      setError("root", {
+          type: "manual",
+          message: "נכשל בהוספת המשתמש. ייתכן שכתובת האימייל כבר קיימת במערכת."
+      });
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <div>
-        <label htmlFor="name">Name</label>
-        <input id="name" type="text" placeholder="Name" {...register("name", { required: "Name is required" })} />
-        {errors.name && <p>{errors.name.message}</p>}
-      </div>
+    <Container maxWidth="sm">
+       <Paper elevation={4} sx={{ mt: 4, p: 4, borderRadius: 3 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 1 }}>
+            <PersonAddIcon color="secondary" fontSize="large" />
+            <Typography variant="h5" fontWeight="bold">הוספת משתמש חדש</Typography>
+        </Box>
 
-      <div>
-        <label htmlFor="email">Email</label>
-        <input id="email" type="text" placeholder="Email" {...register("email", { required: "Email is required" })} />
-        {errors.email && <p>{errors.email.message}</p>}
-      </div>
+        <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+          
+          {/* 3. הצגת השגיאה בראש הטופס */}
+          <Collapse in={!!errors.root} sx={{ width: '100%' }}>
+              <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
+                  {errors.root?.message}
+              </Alert>
+          </Collapse>
 
-      <div>
-        <label htmlFor="password">Password</label>
-        <input id="password" type="password" placeholder="Password" {...register("password", { required: "Password is required" })} />
-        {errors.password && <p>{errors.password.message}</p>}
-      </div>
+          <TextField
+            margin="normal"
+            fullWidth
+            label="שם מלא"
+            error={!!errors.name}
+            helperText={errors.name?.message}
+            {...register("name", { required: "Name is required" })}
+          />
 
-      <div>
-        <label htmlFor="role">Role</label>
-        <input id="role" type="text" placeholder="Role" {...register("role", { required: "Role is required" })} />
-        {errors.role && <p>{errors.role.message}</p>}
-      </div>
+          <TextField
+            margin="normal"
+            fullWidth
+            label="אימייל"
+            error={!!errors.email}
+            helperText={errors.email?.message}
+            {...register("email", { 
+                required: "Email is required",
+                pattern: {
+                    value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                    message: "פורמט אימייל לא תקין",
+                },
+            })}
+          />
 
-      <button type="submit">Add User</button>
-    </form>
+          <TextField
+            margin="normal"
+            fullWidth
+            label="סיסמה"
+            type="password"
+            error={!!errors.password}
+            helperText={errors.password?.message}
+            {...register("password", { 
+                required: "Password is required",
+                minLength: {
+                    value: 6,
+                    message: "סיסמה חייבת להכיל לפחות 6 תווים"
+                }
+            })}
+          />
+
+          <TextField
+            margin="normal"
+            fullWidth
+            label="תפקיד (Role)"
+            error={!!errors.role}
+            helperText={errors.role?.message}
+            {...register("role", { required: "Role is required" })}
+          />
+
+          <Button type="submit" fullWidth variant="contained" color="secondary" sx={{ mt: 3, py: 1.5 }}>
+            הוסף משתמש
+          </Button>
+        </Box>
+      </Paper>
+    </Container>
   );
 };
 

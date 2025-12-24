@@ -1,15 +1,16 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { 
     Avatar, Box, CircularProgress, Fade, IconButton, 
-    Paper, TextField, Typography, CssBaseline, Chip, Container 
+    Paper, TextField, Typography, CssBaseline, Chip, Container, Button, Tooltip 
 } from "@mui/material";
 import { Send, Person, Circle } from "@mui/icons-material";
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'; // כפתור חזרה
 import { useAuth } from "../context/AuthContext";
 import { CommentsApi, AddCommentsApi, GetTicketByIdApi } from "../services/Service";
 import type { Ticket } from "../models/auth";
 
-// הגדרת טיפוס גמישה לטיפול בשגיאות כתיב מהשרת
+// הגדרת טיפוס
 interface CommentType {
     id: number;
     content: string;
@@ -27,7 +28,6 @@ const getInitials = (name: string): string => {
 
 // --- רכיב הבועה (MessageBubble) ---
 const MessageBubble = ({ comment, isCurrentUser }: { comment: CommentType, isCurrentUser: boolean }) => {
-    // שליפת השם (תמיכה בכל הווריאציות)
     const authorName = comment.author_name  || comment.name || "User";
 
     return (
@@ -37,42 +37,45 @@ const MessageBubble = ({ comment, isCurrentUser }: { comment: CommentType, isCur
                 width: '100%',
                 mb: 2,
                 gap: 1.5,
-                // כיוון: אני משמאל, הוא מימין (ב-RTL)
+                // כיוון: ב-RTL, 'row' מתחיל מימין (אחרים), 'row-reverse' מתחיל משמאל (אני)
                 flexDirection: isCurrentUser ? 'row-reverse' : 'row',
-                alignItems: 'flex-start'
+                alignItems: 'flex-end' // מיישר את האווטאר למטה
             }}>
                 <Avatar sx={{
-                    width: 36, height: 36,
-                    bgcolor: isCurrentUser ? '#4F46E5' : '#64748b',
-                    fontSize: '0.85rem'
+                    width: 32, height: 32,
+                    bgcolor: isCurrentUser ? '#64B5F6' : '#90A4AE', // צבעים פסטליים
+                    fontSize: '0.8rem',
+                    boxShadow: '0 2px 5px rgba(0,0,0,0.1)'
                 }}>
                     {getInitials(authorName)}
                 </Avatar>
 
-                <Box sx={{ maxWidth: '75%', display: 'flex', flexDirection: 'column' }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5, flexDirection: isCurrentUser ? 'row-reverse' : 'row' }}>
-                        <Typography variant="caption" sx={{ fontWeight: 600, color: '#475569' }}>
+                <Box sx={{ maxWidth: '70%', display: 'flex', flexDirection: 'column' }}>
+                    {/* שם + שעה */}
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5, px: 1, flexDirection: isCurrentUser ? 'row-reverse' : 'row' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 700, color: '#546E7A' }}>
                             {authorName}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: '#94a3b8' }}>
+                        <Typography variant="caption" sx={{ color: '#90A4AE', fontSize: '0.7rem' }}>
                             {new Date(comment.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
                         </Typography>
                     </Box>
 
+                    {/* בועת ההודעה */}
                     <Paper elevation={0} sx={{
-                        p: 1.5,
-                        px: 2,
-                        bgcolor: isCurrentUser ? '#eef2ff' : '#ffffff',
-                        color: '#1e293b',
-                        border: '1px solid',
-                        borderColor: isCurrentUser ? '#c7d2fe' : '#e2e8f0',
+                        p: 2,
+                        bgcolor: isCurrentUser ? '#E3F2FD' : '#FFFFFF', // שלי = תכלת בהיר, אחר = לבן
+                        color: '#37474F',
                         borderRadius: 3,
-                        // עיצוב ה"זנב" של הבועה
-                        borderTopLeftRadius: isCurrentUser ? 0 : 20,
-                        borderTopRightRadius: isCurrentUser ? 20 : 0,
+                        // זנב הבועה
+                        borderBottomLeftRadius: isCurrentUser ? 0 : 20,
+                        borderBottomRightRadius: isCurrentUser ? 20 : 0,
                         textAlign: 'right',
                         position: 'relative',
-                        wordBreak: 'break-word'
+                        wordBreak: 'break-word',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+                        border: '1px solid',
+                        borderColor: isCurrentUser ? '#BBDEFB' : '#ECEFF1'
                     }}>
                         <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
                             {comment.content}
@@ -87,6 +90,7 @@ const MessageBubble = ({ comment, isCurrentUser }: { comment: CommentType, isCur
 // --- העמוד הראשי ---
 const CommentsPage = () => {
     const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
     const ticketId = Number(id);
     const { user } = useAuth();
     
@@ -122,7 +126,6 @@ const CommentsPage = () => {
         fetchData();
     }, [id, ticketId]);
 
-    // הלוגיקה שתוקנה (המרה לסטרינגים)
     const isMyMessage = (comment: CommentType) => {
         if (!user) return false;
         const authorId = comment.author_id ;
@@ -150,81 +153,99 @@ const CommentsPage = () => {
         </Box>
     );
 
-    const isClosed = ticket?.status_id === 2; 
+    const isClosed = ticket?.status_name?.toLowerCase() === 'closed' || ticket?.status_name === 'סגור';
+    const statusColor = isClosed ? '#81C784' : '#64B5F6'; // ירוק לסגור, תכלת לפתוח
 
     return (
         <Box sx={{ 
-            bgcolor: '#f1f5f9', 
+            background: 'linear-gradient(135deg, #f5f7fa 0%, #eef2f6 100%)', 
             minHeight: '100vh', 
-            py: 3, 
+            py: 4, 
             direction: 'rtl' 
         }}>
             <CssBaseline />
             
-            <Container maxWidth="md" sx={{ p: 0 }}> {/* מגביל את הרוחב ל-sm (בערך 600px) */}
+            <Container maxWidth="md">
+                
+                {/* --- כפתור חזרה (מחוץ לקופסה) --- */}
+                <Box sx={{ mb: 2, display: 'flex', alignItems: 'center' }}>
+                    <Button 
+                        onClick={() => navigate('/dashboard/tickets')}
+                        startIcon={<ArrowForwardIcon />} // חץ ימינה
+                        sx={{ 
+                            color: '#6d8a97ff', 
+                            fontWeight: 'bold',
+                            bgcolor:'#daddddff',
+                            '&:hover': { bgcolor: 'rgba(0,0,0,0.05)' }
+                        }}
+                    >                           חזרה לרשימת הפניות
+                    </Button>
+                </Box>
+
                 <Paper 
-                    elevation={3} 
+                    elevation={0} 
                     sx={{ 
-                        height: '85vh', 
+                        height: '80vh', 
                         display: 'flex', 
                         flexDirection: 'column', 
-                        borderRadius: 4, 
-                        overflow: 'hidden' 
+                        borderRadius: '24px', 
+                        overflow: 'hidden',
+                        boxShadow: '0 10px 30px rgba(0,0,0,0.05)',
+                        border: '1px solid #fff'
                     }}
                 >
-                    {/* --- כותרת וסטטוס --- */}
+                    {/* --- כותרת (Header) --- */}
                     <Box sx={{ 
-                        p: 2, 
-                        borderBottom: '1px solid #e2e8f0', 
+                        p: 2.5, 
+                        borderBottom: '1px solid #ECEFF1', 
                         bgcolor: '#fff',
                         display: 'flex', 
                         justifyContent: 'space-between', 
                         alignItems: 'center' 
                     }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                            <Avatar sx={{ bgcolor: '#4F46E5', width: 40, height: 40 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                            <Avatar sx={{ bgcolor: '#E3F2FD', color: '#64B5F6', width: 45, height: 45 }}>
                                 <Person />
                             </Avatar>
                             <Box>
-                                <Typography variant="subtitle1" sx={{ fontWeight: 'bold', lineHeight: 1.2 }}>
+                                <Typography variant="subtitle1" sx={{ fontWeight: '800', color: '#37474F' }}>
                                     פנייה #{ticketId}
                                 </Typography>
-                                <Typography variant="caption" sx={{ color: '#64748b' }}>
+                                <Typography variant="caption" sx={{ color: '#78909C', fontSize: '0.85rem' }}>
                                     {ticket?.subject}
                                 </Typography>
                             </Box>
                         </Box>
 
-                        {/* תגית הסטטוס המעוצבת */}
+                        {/* תגית סטטוס */}
                         <Chip 
                             icon={<Circle sx={{ fontSize: '10px !important' }} />}
                             label={isClosed ? "סגור" : "פתוח"} 
                             size="small"
                             sx={{ 
-                                bgcolor: isClosed ? '#f1f5f9' : '#dcfce7',
-                                color: isClosed ? '#64748b' : '#166534',
+                                bgcolor: isClosed ? '#E8F5E9' : '#E3F2FD',
+                                color: statusColor,
                                 fontWeight: 'bold',
                                 border: '1px solid',
-                                borderColor: isClosed ? '#e2e8f0' : '#bbf7d0',
-                                '& .MuiChip-icon': {
-                                    color: isClosed ? '#94a3b8' : '#22c55e'
-                                }
+                                borderColor: statusColor,
+                                '& .MuiChip-icon': { color: statusColor }
                             }} 
                         />
                     </Box>
 
-                    {/* --- אזור הצ'אט --- */}
+                    {/* --- גוף הצ'אט --- */}
                     <Box sx={{ 
                         flex: 1, 
                         overflowY: 'auto', 
-                        p: 2.5, 
-                        bgcolor: '#f8fafc',
-                        backgroundImage: 'radial-gradient(#e2e8f0 1px, transparent 1px)',
+                        p: 3, 
+                        bgcolor: '#FAFAFA',
+                        // פאטרן נקודות עדין
+                        backgroundImage: 'radial-gradient(#CFD8DC 1px, transparent 1px)',
                         backgroundSize: '20px 20px'
                     }}>
                         {comments.length === 0 ? (
-                            <Box sx={{ textAlign: 'center', mt: 4, opacity: 0.6 }}>
-                                <Typography>אין הודעות עדיין</Typography>
+                            <Box sx={{ textAlign: 'center', mt: 8, opacity: 0.5 }}>
+                                <Typography color="text.secondary">אין הודעות עדיין</Typography>
                             </Box>
                         ) : (
                             comments.map((comment) => (
@@ -238,40 +259,47 @@ const CommentsPage = () => {
                         <div ref={messagesEndRef} />
                     </Box>
 
-                    {/* --- אזור הקלדה --- */}
-                    <Box sx={{ p: 2, bgcolor: '#fff', borderTop: '1px solid #e2e8f0' }}>
-                        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+                    {/* --- אזור הקלדה (Footer) --- */}
+                    <Box sx={{ p: 2.5, bgcolor: '#fff', borderTop: '1px solid #ECEFF1' }}>
+                        <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>
                             <TextField
                                 fullWidth
-                                placeholder={isClosed ? "הפנייה סגורה" : "כתוב הודעה..."}
+                                placeholder={isClosed ? "הפנייה סגורה, לא ניתן להגיב" : "כתוב הודעה חדשה..."}
                                 value={newMessage}
                                 onChange={(e) => setNewMessage(e.target.value)}
                                 disabled={sending || isClosed}
                                 multiline
-                                maxRows={3}
-                                size="small"
+                                maxRows={4}
+                                variant="outlined"
                                 sx={{ 
                                     '& .MuiOutlinedInput-root': { 
-                                        borderRadius: 3, 
-                                        bgcolor: '#f8fafc',
-                                        '& fieldset': { borderColor: '#e2e8f0' }
+                                        borderRadius: '16px', 
+                                        bgcolor: '#F5F7FA',
+                                        '& fieldset': { borderColor: 'transparent' },
+                                        '&:hover fieldset': { borderColor: '#B0BEC5' },
+                                        '&.Mui-focused fieldset': { borderColor: '#64B5F6' }
                                     } 
                                 }}
                             />
-                            <IconButton 
-                                onClick={handleSendComment}
-                                disabled={!newMessage.trim() || sending || isClosed} 
-                                sx={{ 
-                                    bgcolor: '#4F46E5', 
-                                    color: 'white', 
-                                    width: 44, 
-                                    height: 44,
-                                    '&:hover': { bgcolor: '#4338CA' },
-                                    '&.Mui-disabled': { bgcolor: '#e2e8f0' }
-                                }}
-                            >
-                                {sending ? <CircularProgress size={20} color="inherit" /> : <Send fontSize="small" />}
-                            </IconButton>
+                            <Tooltip title="שלח הודעה">
+                                <span> {/* נדרש עבור Tooltip כשהכפתור disabled */}
+                                    <IconButton 
+                                        onClick={handleSendComment}
+                                        disabled={!newMessage.trim() || sending || isClosed} 
+                                        sx={{ 
+                                            bgcolor: '#64B5F6', 
+                                            color: 'white', 
+                                            width: 50, 
+                                            height: 50,
+                                            boxShadow: '0 4px 10px rgba(100, 181, 246, 0.4)',
+                                            '&:hover': { bgcolor: '#42A5F5' },
+                                            '&.Mui-disabled': { bgcolor: '#ECEFF1', color: '#B0BEC5', boxShadow: 'none' }
+                                        }}
+                                    >
+                                        {sending ? <CircularProgress size={24} color="inherit" /> : <Send sx={{ ml: 0.5, transform: 'rotate(180deg)' }} />} 
+                                    </IconButton>
+                                </span>
+                            </Tooltip>
                         </Box>
                     </Box>
                 </Paper>

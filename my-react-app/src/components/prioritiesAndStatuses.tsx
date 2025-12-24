@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import type { PrioritiesANDStatuses } from "../models/auth";
-import { GetPrioritiesApi, GetStatusesApi,PostPrioritiesApi,PostStatusesApi } from "../services/Service";
+import { GetPrioritiesApi, GetStatusesApi, PostPrioritiesApi, PostStatusesApi } from "../services/Service";
 
 // UI Imports
 import { Box, Typography, Paper, List, ListItem, ListItemText, Divider } from '@mui/material';
@@ -8,6 +8,7 @@ import Fab from '@mui/material/Fab';
 import AddIcon from '@mui/icons-material/Add';
 import LabelImportantIcon from '@mui/icons-material/LabelImportant';
 import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn';
+import TuneIcon from '@mui/icons-material/Tune'; // הוספתי את האייקון לכותרת
 import Swal from "sweetalert2";
 
 const PrioritiesAndStatuses = () => {
@@ -39,33 +40,25 @@ const PrioritiesAndStatuses = () => {
                 autocapitalize: "off"
             },
             showCancelButton: true,
-            confirmButtonText: "הוספה", // שיניתי מ-Look up לעברית
+            confirmButtonText: "הוספה",
             cancelButtonText: "ביטול",
             showLoaderOnConfirm: true,
-            
-            // עיצוב הכפתורים שלך (כחול ואדום)
             customClass: {
                 confirmButton: 'my-confirm-btn',
                 cancelButton: 'my-cancel-btn',
                 popup: 'z-50'
             },
-
-            // newStatusName = הטקסט שהמשתמש כתב בתיבה
             preConfirm: async (newStatusName) => {
                 if (!newStatusName) {
                     Swal.showValidationMessage(`חובה להזין שם לסטטוס`);
                     return;
                 }
-
                 try {
                     const response = await PostStatusesApi(newStatusName);
-                    
                     if (!response) {
                         throw new Error("No response from server");
                     }
-                    
-                    return response; // מחזירים את התשובה כדי להשתמש בה ב-then
-                    
+                    return response;
                 } catch (error) {
                     Swal.showValidationMessage(`שגיאה בשמירה: ${error}`);
                 }
@@ -73,25 +66,22 @@ const PrioritiesAndStatuses = () => {
             allowOutsideClick: () => !Swal.isLoading()
         }).then((result) => {
             if (result.isConfirmed) {
-                // result.value מכיל את מה שהחזרנו מ-preConfirm (את הסטטוס החדש)
-                const newStatusData = result.value; 
-                setStatuses((prev) => [...prev, newStatusData]); 
-
-                // 2. הודעת הצלחה
+                const newStatusData = result.value;
+                setStatuses((prev) => [...prev, newStatusData]);
                 Swal.fire({
                     title: "נוסף בהצלחה!",
                     text: "הסטטוס החדש נוסף למערכת.",
                     icon: "success",
                     confirmButtonText: "סגור",
                     customClass: {
-                        confirmButton: "my-purple-btn" // הכפתור הסגול שביקשת להודעת אישור
+                        confirmButton: "my-purple-btn"
                     }
                 });
             }
         });
     }
 
-     const AddPriority = () => {
+    const AddPriority = () => {
         Swal.fire({
             title: "הוסף שם עדיפות חדש",
             input: "text",
@@ -99,33 +89,25 @@ const PrioritiesAndStatuses = () => {
                 autocapitalize: "off"
             },
             showCancelButton: true,
-            confirmButtonText: "הוספה", // שיניתי מ-Look up לעברית
+            confirmButtonText: "הוספה",
             cancelButtonText: "ביטול",
             showLoaderOnConfirm: true,
-            
-            // עיצוב הכפתורים שלך (כחול ואדום)
             customClass: {
                 confirmButton: 'my-confirm-btn',
                 cancelButton: 'my-cancel-btn',
                 popup: 'z-50'
             },
-
-            // newStatusName = הטקסט שהמשתמש כתב בתיבה
             preConfirm: async (newStatusName) => {
                 if (!newStatusName) {
                     Swal.showValidationMessage(`חובה להזין שם לעדיפות`);
                     return;
                 }
-
                 try {
                     const response = await PostPrioritiesApi(newStatusName);
-                    
                     if (!response) {
                         throw new Error("No response from server");
                     }
-                    
-                    return response; 
-                    
+                    return response;
                 } catch (error) {
                     Swal.showValidationMessage(`שגיאה בשמירה: ${error}`);
                 }
@@ -133,37 +115,36 @@ const PrioritiesAndStatuses = () => {
             allowOutsideClick: () => !Swal.isLoading()
         }).then((result) => {
             if (result.isConfirmed) {
-                const newPriorityData = result.value.data; 
+                const newPriorityData = result.value.data;
                 console.log(newPriorityData)
-                setPriorities((prev) => [...prev, newPriorityData]); 
-
-                // 2. הודעת הצלחה
+                setPriorities((prev) => [...prev, newPriorityData]);
                 Swal.fire({
                     title: "נוסף בהצלחה!",
                     text: "העדיפות החדשה נוספה למערכת.",
                     icon: "success",
                     confirmButtonText: "סגור",
                     customClass: {
-                        confirmButton: "my-purple-btn" 
+                        confirmButton: "my-purple-btn"
                     }
                 });
             }
         });
     }
+
     const renderAddButton = (onClickAction: () => void) => (
         <Fab
             size="small"
             onClick={onClickAction}
             aria-label="add"
             sx={{
-                backgroundColor: "#E3F2FD", // תכלת בהיר
-                color: "#0D47A1",           // כחול כהה
-                boxShadow: "none",          // ללא צל
-                width: 36,                  // גודל מותאם לכותרת
+                backgroundColor: "#E3F2FD",
+                color: "#0D47A1",
+                boxShadow: "none",
+                width: 36,
                 height: 36,
                 minHeight: 36,
                 "&:hover": {
-                    backgroundColor: "#BBDEFB" // תכלת מעט כהה יותר
+                    backgroundColor: "#BBDEFB"
                 }
             }}
         >
@@ -174,18 +155,44 @@ const PrioritiesAndStatuses = () => {
     return (
         <Box
             dir="rtl"
-            className="p-6 bg-gray-50 min-h-screen" // רקע אפור בהיר מאוד לכל העמוד
+            className="p-6 bg-gray-50 min-h-screen"
         >
             <div className="max-w-5xl mx-auto">
-                <Typography variant="h4" className="mb-8 font-bold text-gray-800 text-center">
-                    ניהול הגדרות מערכת
-                </Typography>
+                
+                {/* --- כאן השינוי היחיד: החלפת הכותרת הישנה בכותרת המעוצבת --- */}
+                <Box sx={{ 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    mb: 5,
+                    pb: 2,
+                    borderBottom: '1px solid #e0e0e0' 
+                }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Box sx={{ 
+                            p: 1.5, 
+                            borderRadius: '16px', 
+                            bgcolor: '#fff3e0', 
+                            color: '#ef6c00',
+                            boxShadow: '0 4px 10px rgba(239, 108, 0, 0.1)'
+                        }}>
+                           <TuneIcon fontSize="medium" />
+                        </Box>
+                        <Box>
+                            <Typography variant="h5" fontWeight="700" color="#1a237e">
+                                הגדרות מערכת
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                ניהול תהליכי עבודה, סטטוסים ועדיפויות
+                            </Typography>
+                        </Box>
+                    </Box>
+                </Box>
+                {/* --- סוף השינוי --- */}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
-                    {/* --- כרטיס עדיפויות (Priorities) --- */}
+                    {/* --- כרטיס עדיפויות (ללא שינוי) --- */}
                     <Paper elevation={0} className="rounded-xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-300">
-                        {/* כותרת הכרטיס */}
                         <div className="flex justify-between items-center p-4 bg-white border-b border-gray-100">
                             <div className="flex items-center gap-2">
                                 <LabelImportantIcon sx={{ color: '#0D47A1' }} />
@@ -196,7 +203,6 @@ const PrioritiesAndStatuses = () => {
                             {renderAddButton(AddPriority)}
                         </div>
 
-                        {/* רשימת העדיפויות */}
                         <List className="py-0">
                             {priorities.map((priority, index) => (
                                 <React.Fragment key={priority.id}>
@@ -219,9 +225,8 @@ const PrioritiesAndStatuses = () => {
                         </List>
                     </Paper>
 
-                    {/* --- כרטיס סטטוסים (Statuses) --- */}
+                    {/* --- כרטיס סטטוסים (ללא שינוי) --- */}
                     <Paper elevation={0} className="rounded-xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-300">
-                        {/* כותרת הכרטיס */}
                         <div className="flex justify-between items-center p-4 bg-white border-b border-gray-100">
                             <div className="flex items-center gap-2">
                                 <AssignmentTurnedInIcon sx={{ color: '#0D47A1' }} />
@@ -232,7 +237,6 @@ const PrioritiesAndStatuses = () => {
                             {renderAddButton(AddStatus)}
                         </div>
 
-                        {/* רשימת הסטטוסים */}
                         <List className="py-0">
                             {statuses.map((status, index) => (
                                 <React.Fragment key={status.id}>
