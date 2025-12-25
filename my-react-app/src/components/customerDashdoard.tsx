@@ -1,6 +1,6 @@
 import { useAuth } from "../context/AuthContext";
-import { Grid, Paper, Typography, Box, Avatar, Container, Divider } from "@mui/material";
-import { Outlet, useNavigate, useLocation } from "react-router-dom";
+import { Grid, Paper, Typography, Box, Avatar, Container } from "@mui/material";
+import { Outlet, useMatch, useNavigate } from "react-router-dom";
 import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import FaceIcon from '@mui/icons-material/Face';
@@ -10,14 +10,9 @@ import HistoryIcon from '@mui/icons-material/History';
 const CustomerDashboard = () => {
     const context = useAuth();
     const navigate = useNavigate();
-    const location = useLocation();
+const isMainDashboard = !!useMatch("/dashboard")
+    if (!context?.user) {navigate('/login'); return;}
 
-    // בדיקה אם אנחנו בעמוד הראשי או בתוך תת-נתיב
-    const isMainDashboard = location.pathname === "/dashboard";
-
-    if (!context?.user) return <div>Please Login</div>;
-
-    // רכיב כרטיסיית תפריט (אותו עיצוב בדיוק כמו אצל המנהל)
     const MenuCard = ({ title, subtitle, icon, color, onClick }: any) => (
         <Paper
             elevation={0}
@@ -83,7 +78,6 @@ const CustomerDashboard = () => {
             {isMainDashboard ? (
                 <Box sx={{ animation: 'fadeIn 0.5s ease-out' }}>
                     
-                    {/* --- באנר עליון (צבעים רגועים ללקוח - תכלת/סגול) --- */}
                     <Paper 
                         elevation={0}
                         sx={{ 
@@ -132,7 +126,7 @@ const CustomerDashboard = () => {
                         <Grid container spacing={4} justifyContent="center" alignItems="stretch">
                             
                             {/* כרטיס 1: פתיחת פניה חדשה */}
-                            <Grid item xs={12} md={4}>
+                            <Grid size={{xs:12, md:3}}>
                                 <MenuCard
                                     title="פנייה חדשה"
                                     subtitle="דיווח על תקלה או בקשה חדשה"
@@ -143,7 +137,7 @@ const CustomerDashboard = () => {
                             </Grid>
 
                             {/* כרטיס 2: הפניות שלי */}
-                            <Grid item xs={12} md={4}>
+                             <Grid size={{xs:12, md:3}}>
                                 <MenuCard
                                     title="הפניות שלי"
                                     subtitle="מעקב אחר סטטוס טיפול"
@@ -154,7 +148,7 @@ const CustomerDashboard = () => {
                             </Grid>
 
                              {/* כרטיס 3: היסטוריה (רק כדי למלא את הגריד, מפנה גם לטיקטים כרגע) */}
-                             <Grid item xs={12} md={4}>
+                               <Grid size={{xs:12, md:3}}>
                                 <MenuCard
                                     title="ארכיון והיסטוריה"
                                     subtitle="צפייה בפניות קודמות שנסגרו"
@@ -169,7 +163,7 @@ const CustomerDashboard = () => {
 
                 </Box>
             ) : (
-                /* אזור תוכן פנימי */
+              
                 <Box sx={{ animation: 'fadeInUp 0.4s ease-out' }}>
                     <Paper 
                         elevation={0}

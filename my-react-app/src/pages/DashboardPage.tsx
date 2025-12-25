@@ -2,6 +2,7 @@ import CustomerDashboard from "../components/customerDashdoard";
 import AgentDashboard from "../components/agentDaxshboard";
 import AdminDashboard from "../components/adminDashboard";
 import { useAuth } from "../context/AuthContext";
+import NotFound from "../components/notFound";
 
 const Dashboard = () => {
   const { user, loading } = useAuth();
@@ -16,7 +17,7 @@ const Dashboard = () => {
     case "admin":
       return <AdminDashboard />;
     default:
-      return <p>Unknown role</p>;
+      return <NotFound/>
   }
 };
 

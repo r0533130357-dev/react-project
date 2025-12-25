@@ -26,7 +26,7 @@ const RegisterPage = () => {
     };
 
     return (
-        <Container maxWidth="xs" sx={{ mb: 10 }}> {/* הוספת מרווח תחתון */}
+        <Container maxWidth="xs" sx={{ mb: 10 }}> 
             <Paper elevation={6} sx={{ mt: 8, p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', borderRadius: 4 }}>
                 <Box sx={{ p: 2, bgcolor: '#f3e5f5', borderRadius: '50%', mb: 2 }}>
                     <PersonAddOutlinedIcon sx={{ fontSize: 30, color: '#9c27b0' }} />
@@ -36,7 +36,6 @@ const RegisterPage = () => {
                 </Typography>
 
                 <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ mt: 1, width: '100%' }}>
-                    {/* שיפרתי את תצוגת השגיאה גם כאן עם Collapse כמו ב-Login */}
                     <Collapse in={!!errors.root} sx={{ width: '100%' }}>
                          <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>{errors.root?.message}</Alert>
                     </Collapse>

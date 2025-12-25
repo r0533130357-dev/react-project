@@ -12,7 +12,7 @@ import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
 const LoginPage = () => {
-  const { register, handleSubmit, setError, formState: { errors } } = useForm<LoginFormData>();
+  const { register, handleSubmit, setError,reset, formState: { errors } } = useForm<LoginFormData>();
   const { login } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
@@ -34,14 +34,13 @@ const LoginPage = () => {
   const handleClickShowPassword = () => setShowPassword((show) => !show);
 
   return (
-    <Container maxWidth="xs" sx={{ mb: 10 }}> {/* הוספת מרווח תחתון לקונטיינר */}
+    <Container maxWidth="xs" sx={{ mb: 10 }}>
       <Paper 
         elevation={0} 
         sx={{ 
             mt: 8, p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', 
             borderRadius: '24px', boxShadow: '0 10px 40px rgba(0,0,0,0.08)',
             border: '1px solid rgba(0,0,0,0.05)',
-            // אפשר להוסיף גם כאן mb אם רוצים
         }}
       >
         <Box sx={{ p: 2, bgcolor: '#e3f2fd', borderRadius: '20px', mb: 2, boxShadow: '0 4px 12px rgba(33, 150, 243, 0.15)' }}>
@@ -132,10 +131,11 @@ const LoginPage = () => {
 
           <Box sx={{ textAlign: 'center', mt: 2 }}>
             <Typography variant="body2" color="text.secondary">
-              עדין אין לך משתמש?{' '}
-              <Link component="button" variant="body2" onClick={() => navigate("/register")} sx={{ fontWeight: 'bold', textDecoration: 'none' }}>
+             
+              <Link component="button" variant="body2" onClick={() =>{ reset();navigate("/register")}} sx={{ fontWeight: 'bold', textDecoration: 'none' }}>
                 הרשמה למערכת
               </Link>
+             {' '}  ?עדין לא נרשמת{' '}
             </Typography>
           </Box>
         </Box>

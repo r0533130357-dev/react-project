@@ -1,23 +1,19 @@
 import { useAuth } from "../context/AuthContext";
 import { Grid, Paper, Typography, Box, Avatar, Container } from "@mui/material";
-import { Outlet, useNavigate, useLocation } from "react-router-dom";
-import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
+import { Outlet, useNavigate, useMatch } from "react-router-dom";
 import SupportAgentIcon from '@mui/icons-material/SupportAgent';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
-import TaskAltIcon from '@mui/icons-material/TaskAlt';
+
 
 const AgentDashboard = () => {
     const context = useAuth();
     const navigate = useNavigate();
-    const location = useLocation();
+   
+const isMainDashboard = !!useMatch("/dashboard")
+    if (!context?.user) {navigate('/login'); return;}
 
-    // בדיקה: האם אנחנו בדף הראשי או בתת-עמוד?
-    const isMainDashboard = location.pathname === "/dashboard";
-
-    if (!context?.user) return <div>Please Login</div>;
-
-    // רכיב כרטיסיית תפריט (אותו עיצוב בדיוק כמו אצל המנהל)
+    
     const MenuCard = ({ title, subtitle, icon, color, onClick }: any) => (
         <Paper
             elevation={0}
@@ -133,19 +129,9 @@ const AgentDashboard = () => {
                     <Box sx={{ mt: -12, px: { xs: 0, md: 4 }, position: 'relative', zIndex: 2 }}>
                         <Grid container spacing={4} justifyContent="center" alignItems="stretch">
                             
-                            {/* כרטיס 1: כל הפניות */}
-                            <Grid item xs={12} md={4}>
-                                <MenuCard
-                                    title="כל הפניות"
-                                    subtitle="מאגר הטיקטים המלא"
-                                    icon={<ConfirmationNumberIcon sx={{ fontSize: 45 }} />}
-                                    color="#FF5722" // כתום כהה
-                                    onClick={() => navigate("tickets")}
-                                />
-                            </Grid>
-
+                       
                             {/* כרטיס 2: המשימות שלי (כרגע מוביל לאותו מקום, בעתיד אפשר לסנן) */}
-                            <Grid item xs={12} md={4}>
+                             <Grid size={{xs:12, md:4}}>
                                 <MenuCard
                                     title="המשימות שלי"
                                     subtitle="פניות שמשויכות אלי"
@@ -155,17 +141,7 @@ const AgentDashboard = () => {
                                 />
                             </Grid>
 
-                             {/* כרטיס 3: פניות סגורות */}
-                             <Grid item xs={12} md={4}>
-                                <MenuCard
-                                    title="פניות שטופלו"
-                                    subtitle="ארכיון פניות שנסגרו"
-                                    icon={<TaskAltIcon sx={{ fontSize: 45 }} />}
-                                    color="#43A047" // ירוק כהה
-                                    onClick={() => navigate("tickets")}
-                                />
-                            </Grid>
-
+                            
                         </Grid>
                     </Box>
 

@@ -2,16 +2,16 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import type { NewUser } from "../models/auth";
 import { useUsers } from "../context/UsersContext";
-import { TextField, Button, Paper, Typography, Box, Container, Alert, Collapse } from "@mui/material"; // הוספתי Alert ו-Collapse
+import { TextField, Button, Paper, Typography, Box, Container, Alert, Collapse, MenuItem } from "@mui/material"; // הוספתי Alert ו-Collapse
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 
 const AddUser = () => {
   const navigate = useNavigate();
   const { addUser } = useUsers();
-  
+
   // 1. הוספתי את setError לפירוק
   const { register, handleSubmit, setError, formState: { errors } } = useForm<NewUser>();
-
+  const roles = ['customer', 'agent', 'admin'];
   const onSubmit = async (data: NewUser) => {
     try {
       await addUser(data);
@@ -20,27 +20,27 @@ const AddUser = () => {
       console.error("Adding user failed", error);
       // 2. תפסתי את השגיאה והגדרתי הודעה לשדה root
       setError("root", {
-          type: "manual",
-          message: "נכשל בהוספת המשתמש. ייתכן שכתובת האימייל כבר קיימת במערכת."
+        type: "manual",
+        message: "נכשל בהוספת המשתמש. ייתכן שכתובת האימייל כבר קיימת במערכת."
       });
     }
   };
 
   return (
     <Container maxWidth="sm">
-       <Paper elevation={4} sx={{ mt: 4, p: 4, borderRadius: 3 }}>
+      <Paper elevation={4} sx={{ mt: 4, p: 4, borderRadius: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 1 }}>
-            <PersonAddIcon color="secondary" fontSize="large" />
-            <Typography variant="h5" fontWeight="bold">הוספת משתמש חדש</Typography>
+          <PersonAddIcon color="secondary" fontSize="large" />
+          <Typography variant="h5" fontWeight="bold">הוספת משתמש חדש</Typography>
         </Box>
 
         <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-          
+
           {/* 3. הצגת השגיאה בראש הטופס */}
           <Collapse in={!!errors.root} sx={{ width: '100%' }}>
-              <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
-                  {errors.root?.message}
-              </Alert>
+            <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
+              {errors.root?.message}
+            </Alert>
           </Collapse>
 
           <TextField
@@ -58,12 +58,12 @@ const AddUser = () => {
             label="אימייל"
             error={!!errors.email}
             helperText={errors.email?.message}
-            {...register("email", { 
-                required: "Email is required",
-                pattern: {
-                    value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                    message: "פורמט אימייל לא תקין",
-                },
+            {...register("email", {
+              required: "Email is required",
+              pattern: {
+                value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                message: "פורמט אימייל לא תקין",
+              },
             })}
           />
 
@@ -74,23 +74,30 @@ const AddUser = () => {
             type="password"
             error={!!errors.password}
             helperText={errors.password?.message}
-            {...register("password", { 
-                required: "Password is required",
-                minLength: {
-                    value: 6,
-                    message: "סיסמה חייבת להכיל לפחות 6 תווים"
-                }
+            {...register("password", {
+              required: "Password is required",
+              minLength: {
+                value: 6,
+                message: "סיסמה חייבת להכיל לפחות 6 תווים"
+              }
             })}
           />
 
           <TextField
+            select
             margin="normal"
             fullWidth
             label="תפקיד (Role)"
             error={!!errors.role}
             helperText={errors.role?.message}
             {...register("role", { required: "Role is required" })}
-          />
+          >
+            {roles.map((role) => (
+              <MenuItem key={role} value={role}>
+                {role}
+              </MenuItem>
+            ))}
+          </TextField>
 
           <Button type="submit" fullWidth variant="contained" color="secondary" sx={{ mt: 3, py: 1.5 }}>
             הוסף משתמש

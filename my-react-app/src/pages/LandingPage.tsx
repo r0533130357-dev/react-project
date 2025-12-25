@@ -4,18 +4,16 @@ import SupportAgentIcon from '@mui/icons-material/SupportAgent';
 import SpeedIcon from '@mui/icons-material/Speed';
 import SecurityIcon from '@mui/icons-material/Security';
 import GroupIcon from '@mui/icons-material/Group';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'; // חץ שמאלה לעברית
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'; 
 
 const LandingPage = () => {
   const navigate = useNavigate();
 
   return (
     <Box sx={{ overflowX: 'hidden' }}>
-      
-      {/* --- Hero Section: עיצוב נקי ועדין --- */}
       <Box
         sx={{
-          background: 'linear-gradient(180deg, #e3f2fd 0%, #ffffff 100%)', // גרדיאנט תכלת עדין ללבן
+          background: 'linear-gradient(180deg, #e3f2fd 0%, #ffffff 100%)',
           py: 10,
           borderRadius: 4,
           textAlign: 'center',
@@ -48,7 +46,7 @@ const LandingPage = () => {
                     variant="contained"
                     size="large"
                     onClick={() => navigate("/register")}
-                    startIcon={<ArrowBackIcon />} // חץ מצביע לכיוון הקריאה
+                    startIcon={<ArrowBackIcon />} 
                     sx={{
                       px: 4, py: 1.2,
                       borderRadius: 50,
@@ -80,20 +78,18 @@ const LandingPage = () => {
         </Container>
       </Box>
 
-      {/* --- Features Section: 3 קוביות בשורה --- */}
       <Container maxWidth="lg" sx={{ mb: 10 }}>
         <Typography variant="h5" textAlign="center" fontWeight="600" color="#37474f" gutterBottom sx={{ mb: 5 }}>
           היתרונות שלנו
         </Typography>
         
         <Grid container spacing={3} justifyContent="center">
-          {/* שימוש ב-sm=4 מבטיח 3 בשורה גם במסכים בינוניים */}
           {[
             { icon: <SpeedIcon fontSize="large" />, title: "מהירות", text: "ממשק מהיר ללא המתנות מיותרות.", color: "#42a5f5" }, // תכלת
             { icon: <SecurityIcon fontSize="large" />, title: "אבטחה", text: "המידע שלכם שמור ומוגן.", color: "#66bb6a" }, // ירוק עדין
             { icon: <GroupIcon fontSize="large" />, title: "צוות", text: "ניהול הרשאות וצוותים בקלות.", color: "#ab47bc" }, // סגול עדין
           ].map((feature, index) => (
-            <Grid item xs={12} sm={4} key={index}> 
+            <Grid size={{ xs:12, sm:4}} key={index}> 
               <Paper
                 elevation={0}
                 sx={{

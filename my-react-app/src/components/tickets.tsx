@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"; 
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { PrioritiesANDStatuses, Ticket } from "../models/auth";
 import { useTickets } from "../context/ticketContext";
@@ -6,28 +6,10 @@ import { useAuth } from "../context/AuthContext";
 import { GetPrioritiesApi, GetStatusesApi } from "../services/Service";
 import Swal from 'sweetalert2';
 import { useUsers } from "../context/UsersContext";
-
-// MUI Imports
 import {
-    Accordion,
-    AccordionSummary,
-    AccordionDetails,
-    AccordionActions,
-    Typography,
-    Button,
-    Box,
-    IconButton,
-    Tooltip,
-    CircularProgress,
-    Container,
-    Chip,
-    Grid,
-    Divider,
-    useTheme,
-    alpha
+    Accordion,AccordionSummary,AccordionDetails,AccordionActions,Typography,Button,Box,IconButton,Tooltip,CircularProgress,Container,Chip,Grid,Divider,useTheme,alpha
 } from "@mui/material";
 
-// Icons
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
@@ -41,15 +23,13 @@ import DescriptionIcon from '@mui/icons-material/Description';
 
 const Tickets = () => {
     const { tickets = [], loading: ticketsLoading, deleteTicket, updateTicket } = useTickets();
-    const { user, loading: authLoading } = useAuth();
+    const { loading: authLoading } = useAuth();
     const { users, loading: usersLoading } = useUsers();
-    
+
     const [priority, setPriority] = useState<PrioritiesANDStatuses[]>([]);
     const [status, setStatus] = useState<PrioritiesANDStatuses[]>([]);
     const navigate = useNavigate();
     const context = useAuth();
-    const theme = useTheme();
-    
     const userRole = context.user?.role;
     const [expandedPanel, setExpandedPanel] = useState<string | false>(false);
 
@@ -74,26 +54,23 @@ const Tickets = () => {
         setExpandedPanel(isExpanded ? panel : false);
     };
 
-    // --- צבעים פסטליים עדינים ---
-
     const getStatusHexColor = (statusName: string | undefined) => {
         const name = (statusName || '').trim().toLowerCase();
-        if (name === 'open') return '#64B5F6';     
-        if (name === 'closed') return '#81C784'; 
-        if (name === 'in progress') return '#FFB74D'; 
-        return '#90A4AE'; 
+        if (name === 'open') return '#64B5F6';
+        if (name === 'closed') return '#81C784';
+        if (name === 'in progress') return '#FFB74D';
+        return '#90A4AE';
     };
 
     const getPriorityHexColor = (priorityName: string | undefined) => {
         const name = (priorityName || '').trim().toLowerCase();
-        if (name === 'high') return '#E57373';    
+        if (name === 'high') return '#E57373';
         if (name === 'medium') return '#FFB74D';
-        if (name === 'low') return '#81C784';   
+        if (name === 'low') return '#81C784';
         return '#B0BEC5';
     };
 
     function handleEditTicket(ticket: Ticket) {
-        // ... (הקוד של הפונקציה נשאר אותו דבר, קיצרתי כאן לנוחות הקריאה)
         const statusOptionsHtml = status.map(s => `<option value="${s.id}" ${s.name === ticket.status_name ? 'selected' : ''}>${s.name}</option>`).join("");
         const priorityOptionsHtml = priority.map(p => `<option value="${p.id}" ${p.name === ticket.priority_name ? 'selected' : ''}>${p.name}</option>`).join("");
         let agentOptionsHtml = "";
@@ -142,13 +119,12 @@ const Tickets = () => {
     }
 
     return (
-        // שינוי 1: maxWidth={false} נותן רוחב מלא, עם הגבלת מקסימום ב-sx כדי שלא יהיה רחב מדי במסכים ענקיים
         <Container maxWidth={false} sx={{ mt: 2, mb: 8, maxWidth: '1800px' }}>
-            
+
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 5, pb: 2, borderBottom: '1px solid #f0f0f0' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Box sx={{ p: 1.5, borderRadius: '16px', bgcolor: '#E3F2FD', color: '#64B5F6', boxShadow: '0 4px 10px rgba(100, 181, 246, 0.1)' }}>
-                       <ConfirmationNumberIcon fontSize="medium" />
+                        <ConfirmationNumberIcon fontSize="medium" />
                     </Box>
                     <Box>
                         <Typography variant="h5" fontWeight="700" color="#546E7A">ניהול פניות (Tickets)</Typography>
@@ -167,178 +143,180 @@ const Tickets = () => {
                         const isExpanded = expandedPanel === `panel-${ticket.id}`;
 
                         return (
-                        <Accordion 
-                            key={ticket.id}
-                            expanded={isExpanded}
-                            onChange={handleChange(`panel-${ticket.id}`)}
-                            disableGutters
-                            elevation={0}
-                            sx={{
-                                bgcolor: isExpanded ? '#ffffff' : alpha(statusHexColor, 0.08),
-                                border: '1px solid',
-                                borderColor: alpha(statusHexColor, 0.2),
-                                borderRadius: '16px !important',
-                                '&:before': { display: 'none' },
-                                mb: 2,
-                                transition: 'all 0.3s ease',
-                                borderRight: `6px solid ${statusHexColor}`,
-                                '&:hover': {
-                                    bgcolor: alpha(statusHexColor, 0.12),
-                                    boxShadow: `0 8px 20px ${alpha(statusHexColor, 0.1)}`,
-                                    transform: 'translateY(-2px)'
-                                }
-                            }}
-                        >
-                            <AccordionSummary 
-                                expandIcon={<ExpandMoreIcon sx={{ color: statusHexColor }} />}
-                                sx={{ 
-                                    px: { xs: 2, md: 3 }, // שוליים סטנדרטיים לכותרת
-                                    py: 1.5,
-                                    borderRadius: isExpanded ? '16px 16px 0 0' : '16px',
-                                    '& .MuiAccordionSummary-content': { 
-                                        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2
+                            <Accordion
+                                key={ticket.id}
+                                expanded={isExpanded}
+                                onChange={handleChange(`panel-${ticket.id}`)}
+                                disableGutters
+                                elevation={0}
+                                sx={{
+                                    bgcolor: isExpanded ? '#ffffff' : alpha(statusHexColor, 0.08),
+                                    border: '1px solid',
+                                    borderColor: alpha(statusHexColor, 0.2),
+                                    borderRadius: '16px !important',
+                                    '&:before': { display: 'none' },
+                                    mb: 2,
+                                    transition: 'all 0.3s ease',
+                                    borderRight: `6px solid ${statusHexColor}`,
+                                    '&:hover': {
+                                        bgcolor: alpha(statusHexColor, 0.12),
+                                        boxShadow: `0 8px 20px ${alpha(statusHexColor, 0.1)}`,
+                                        transform: 'translateY(-2px)'
                                     }
                                 }}
                             >
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1 }}>
-                                    <Typography variant="h6" fontWeight="700" sx={{ color: '#455A64' }}>
-                                        {ticket.subject || 'ללא נושא'}
-                                    </Typography>
-                                    <Typography variant="caption" sx={{ bgcolor: 'white', color: statusHexColor, px: 1, py: 0.5, borderRadius: '8px', fontWeight: 'bold', border: `1px solid ${alpha(statusHexColor, 0.3)}` }}>
-                                        #{ticket.id}
-                                    </Typography>
-                                </Box>
-
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <Chip 
-                                        label={ticket.status_name || 'unknown'} 
-                                        sx={{ bgcolor: statusHexColor, color: '#fff', fontWeight: 'bold', height: 24, boxShadow: `0 2px 5px ${alpha(statusHexColor, 0.3)}` }}
-                                    />
-                                    <Chip 
-                                        label={ticket.priority_name || 'unknown'} 
-                                        sx={{ fontWeight: 'bold', height: 24, bgcolor: 'white', color: priorityHexColor, borderColor: priorityHexColor, border: '1px solid' }}
-                                    />
-                                </Box>
-                            </AccordionSummary>
-
-                            <Divider sx={{ borderColor: alpha(statusHexColor, 0.1) }} />
-
-                            {/* שינוי 2: הקטנת ה-Padding של הקונטיינר הפנימי כדי לתת לתיבה יותר מקום */}
-                            <AccordionDetails sx={{ px: { xs: 2, md: 3 }, py: 4, bgcolor: '#ffffff' }} dir="rtl">
-                                <Grid container spacing={3} sx={{ textAlign: 'right' }}>
-                                    
-                                    {/* שינוי 3: תיבת התיאור - רוחב מקסימלי */}
-                                    <Grid item xs={12}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5, color: statusHexColor }}>
-                                            <DescriptionIcon fontSize="small" />
-                                            <Typography variant="subtitle2" fontWeight="bold">תיאור הפנייה:</Typography>
-                                        </Box>
-                                        
-                                        <Typography 
-                                            variant="body1" 
-                                            sx={{ 
-                                                whiteSpace: 'pre-wrap', 
-                                                bgcolor: alpha(statusHexColor, 0.04), 
-                                                // הקטנתי קצת את הריפוד הפנימי של התיבה כדי שהטקסט ינצל יותר מקום
-                                                p: 2.5, 
-                                                borderRadius: 3, 
-                                                border: `1px solid ${alpha(statusHexColor, 0.15)}`, 
-                                                color: '#546E7A',
-                                                minHeight: '120px', 
-                                                lineHeight: 1.6, 
-                                                fontSize: '1rem',
-                                                width: '100%',
-                                                boxSizing: 'border-box' // חשוב כדי שה-padding לא יגדיל את הרוחב מעבר ל-100%
-                                            }}
-                                        >
-                                            {ticket.description || 'אין תיאור'}
-                                        </Typography>
-                                    </Grid>
-                                    
-                                    {/* שאר הפרטים בשורה אחת רחבה */}
-                                    <Grid item xs={6} md={3}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#78909C', mb: 0.5 }}>
-                                            <PersonIcon fontSize="small" sx={{ color: statusHexColor }} />
-                                            <Typography variant="body2">נפתחה על-ידי:</Typography>
-                                        </Box>
-                                        <Typography fontWeight="600" color="#455A64">{ticket.created_by}</Typography>
-                                    </Grid>
-                                    
-                                    <Grid item xs={6} md={3}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#78909C', mb: 0.5 }}>
-                                            <SupportAgentIcon fontSize="small" sx={{ color: statusHexColor }} />
-                                            <Typography variant="body2">מטופלת על-ידי:</Typography>
-                                        </Box>
-                                        <Typography fontWeight="600" color="#455A64">
-                                            {ticket.assigned_to ? ticket.assigned_to : 'טרם שויך'}
-                                        </Typography>
-                                    </Grid>
-
-                                    <Grid item xs={6} md={3}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#78909C', mb: 0.5 }}>
-                                            <LabelIcon fontSize="small" sx={{ color: statusHexColor }} />
-                                            <Typography variant="body2">סטטוס נוכחי:</Typography>
-                                        </Box>
-                                        <Typography fontWeight="700" sx={{ color: statusHexColor }}>
-                                            {ticket.status_name || 'לא מוגדר'}
-                                        </Typography>
-                                    </Grid>
-
-                                    <Grid item xs={6} md={3}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#78909C', mb: 0.5 }}>
-                                            <EventIcon fontSize="small" sx={{ color: statusHexColor }} />
-                                            <Typography variant="body2">נוצר בתאריך:</Typography>
-                                        </Box>
-                                        <Typography fontWeight="600" color="#455A64">
-                                            {ticket.created_at ? new Date(ticket.created_at).toLocaleDateString('he-IL') : 'לא ידוע'}
-                                        </Typography>
-                                    </Grid>
-                                </Grid>
-                            </AccordionDetails>
-
-                            <Divider />
-
-                            <AccordionActions sx={{ p: 2, bgcolor: '#FAFAFA', justifyContent: 'space-between' }}>
-                                <Button
-                                    variant="outlined"
-                                    startIcon={<VisibilityIcon />}
-                                    onClick={() => { navigate(`${ticket.id}`) }}
-                                    sx={{ 
-                                        borderRadius: '10px', 
-                                        fontWeight: 600, 
-                                        borderColor: statusHexColor,
-                                        color: statusHexColor,
-                                        '&:hover': { borderColor: statusHexColor, bgcolor: alpha(statusHexColor, 0.05) }
+                                <AccordionSummary
+                                    expandIcon={<ExpandMoreIcon sx={{ color: statusHexColor }} />}
+                                    sx={{
+                                        px: { xs: 2, md: 3 },
+                                        py: 1.5,
+                                        borderRadius: isExpanded ? '16px 16px 0 0' : '16px',
+                                        '& .MuiAccordionSummary-content': {
+                                            display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2
+                                        }
                                     }}
                                 >
-                                    צפייה בפרטים מלאים ותגובות
-                                </Button>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1 }}>
+                                        <Typography variant="h6" fontWeight="700" sx={{ color: '#455A64' }}>
+                                            {ticket.subject || 'ללא נושא'}
+                                        </Typography>
+                                        <Typography variant="caption" sx={{ bgcolor: 'white', color: statusHexColor, px: 1, py: 0.5, borderRadius: '8px', fontWeight: 'bold', border: `1px solid ${alpha(statusHexColor, 0.3)}` }}>
+                                            #{ticket.id}
+                                        </Typography>
+                                    </Box>
 
-                                <Box>
-                                    {(userRole === "admin" || userRole === "agent") && (
-                                        <Tooltip title="עריכת סטטוס ופרטים">
-                                            <IconButton
-                                                onClick={() => { handleEditTicket(ticket) }}
-                                                sx={{ color: '#FFB74D', bgcolor: alpha('#FFB74D', 0.1), mr: 1, '&:hover': { bgcolor: alpha('#FFB74D', 0.2) } }}
-                                            >
-                                                <EditIcon />
-                                            </IconButton>
-                                        </Tooltip>
-                                    )}
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <Chip
+                                            label={ticket.status_name || 'unknown'}
+                                            sx={{ bgcolor: statusHexColor, color: '#fff', fontWeight: 'bold', height: 24, boxShadow: `0 2px 5px ${alpha(statusHexColor, 0.3)}` }}
+                                        />
+                                        <Chip
+                                            label={ticket.priority_name || 'unknown'}
+                                            sx={{ fontWeight: 'bold', height: 24, bgcolor: 'white', color: priorityHexColor, borderColor: priorityHexColor, border: '1px solid' }}
+                                        />
+                                    </Box>
+                                </AccordionSummary>
 
-                                    {userRole === "admin" && (
-                                        <Tooltip title="מחיקת פניה לצמיתות">
-                                            <IconButton
-                                                onClick={() => deleteTicket(ticket)}
-                                                sx={{ color: '#E57373', bgcolor: alpha('#E57373', 0.1), '&:hover': { bgcolor: alpha('#E57373', 0.2) } }}
+                                <Divider sx={{ borderColor: alpha(statusHexColor, 0.1) }} />
+                                <AccordionDetails sx={{ px: { xs: 2, md: 3 }, py: 4, bgcolor: '#ffffff' }} dir="rtl">
+                                    <Grid container spacing={3} sx={{ textAlign: 'right' }}>
+
+                                     
+                                        <Grid size={{ xs:12}}>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5, color: statusHexColor }}>
+                                                <DescriptionIcon fontSize="small" />
+                                                <Typography variant="subtitle2" fontWeight="bold">תיאור הפנייה:</Typography>
+                                            </Box>
+
+                                            <Typography
+                                                variant="body1"
+                                                sx={{
+                                                    whiteSpace: 'pre-wrap',
+                                                    bgcolor: alpha(statusHexColor, 0.04),
+                                                    borderRadius: 3,
+                                                    border: `1px solid ${alpha(statusHexColor, 0.15)}`,
+                                                    color: '#546E7A',
+                                                    minHeight: '120px',
+                                                    lineHeight: 1.6,
+                                                    fontSize: '1rem',
+                                                    width: '100%',
+                                                    boxSizing: 'border-box' 
+                                                }}
                                             >
-                                                <DeleteIcon />
-                                            </IconButton>
-                                        </Tooltip>
-                                    )}
-                                </Box>
-                            </AccordionActions>
-                        </Accordion>
+                                                {ticket.description || 'אין תיאור'}
+                                            </Typography>
+                                        </Grid>
+
+                                        {userRole === "admin" && (
+                                            <>
+                                                 <Grid size={{xs:6, md:3}}>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#78909C', mb: 0.5 }}>
+                                                        <PersonIcon fontSize="small" sx={{ color: statusHexColor }} />
+                                                        <Typography variant="body2">נפתחה על-ידי:</Typography>
+                                                    </Box>
+                                                    <Typography fontWeight="600" color="#455A64">
+                                                        {ticket.created_by_name}
+                                                    </Typography>
+                                                </Grid>
+
+                                                 <Grid size={{xs:6, md:3}}>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#78909C', mb: 0.5 }}>
+                                                        <SupportAgentIcon fontSize="small" sx={{ color: statusHexColor }} />
+                                                        <Typography variant="body2">מטופלת על-ידי:</Typography>
+                                                    </Box>
+                                                    <Typography fontWeight="600" color="#455A64">
+                                                        {ticket.assigned_to_name || 'טרם שויך'}
+                                                    </Typography>
+                                                </Grid>
+                                            </>
+                                        )}
+
+
+                                        <Grid size={{xs:6, md:3}}>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#78909C', mb: 0.5 }}>
+                                                <LabelIcon fontSize="small" sx={{ color: statusHexColor }} />
+                                                <Typography variant="body2">סטטוס נוכחי:</Typography>
+                                            </Box>
+                                            <Typography fontWeight="700" sx={{ color: statusHexColor }}>
+                                                {ticket.status_name || 'לא מוגדר'}
+                                            </Typography>
+                                        </Grid>
+
+                                        <Grid size={{xs:6, md:3}}>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#78909C', mb: 0.5 }}>
+                                                <EventIcon fontSize="small" sx={{ color: statusHexColor }} />
+                                                <Typography variant="body2">נוצר בתאריך:</Typography>
+                                            </Box>
+                                            <Typography fontWeight="600" color="#455A64">
+                                                {ticket.created_at ? new Date(ticket.created_at).toLocaleDateString('he-IL') : 'לא ידוע'}
+                                            </Typography>
+                                        </Grid>
+                                    </Grid>
+                                </AccordionDetails>
+
+                                <Divider />
+
+                                <AccordionActions sx={{ p: 2, bgcolor: '#FAFAFA', justifyContent: 'space-between' }}>
+                                    <Button
+                                        variant="outlined"
+                                        startIcon={<VisibilityIcon />}
+                                        onClick={() => { navigate(`${ticket.id}`) }}
+                                        sx={{
+                                            borderRadius: '10px',
+                                            fontWeight: 600,
+                                            borderColor: statusHexColor,
+                                            color: statusHexColor,
+                                            '&:hover': { borderColor: statusHexColor, bgcolor: alpha(statusHexColor, 0.05) }
+                                        }}
+                                    >
+                                        צפייה בפרטים מלאים ותגובות
+                                    </Button>
+
+                                    <Box>
+                                        {(userRole === "admin" || userRole === "agent") && (
+                                            <Tooltip title="עריכת סטטוס ופרטים">
+                                                <IconButton
+                                                    onClick={() => { handleEditTicket(ticket) }}
+                                                    sx={{ color: '#FFB74D', bgcolor: alpha('#FFB74D', 0.1), mr: 1, '&:hover': { bgcolor: alpha('#FFB74D', 0.2) } }}
+                                                >
+                                                    <EditIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                        )}
+
+                                        {userRole === "admin" && (
+                                            <Tooltip title="מחיקת פניה לצמיתות">
+                                                <IconButton
+                                                    onClick={() => deleteTicket(ticket)}
+                                                    sx={{ color: '#E57373', bgcolor: alpha('#E57373', 0.1), '&:hover': { bgcolor: alpha('#E57373', 0.2) } }}
+                                                >
+                                                    <DeleteIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                        )}
+                                    </Box>
+                                </AccordionActions>
+                            </Accordion>
                         );
                     })
                 )}

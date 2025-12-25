@@ -10,7 +10,6 @@ import { useAuth } from "../context/AuthContext";
 import { CommentsApi, AddCommentsApi, GetTicketByIdApi } from "../services/Service";
 import type { Ticket } from "../models/auth";
 
-// הגדרת טיפוס
 interface CommentType {
     id: number;
     content: string;
@@ -26,7 +25,6 @@ const getInitials = (name: string): string => {
     return name.split(' ').map(word => word[0]).join('').toUpperCase().slice(0, 2);
 };
 
-// --- רכיב הבועה (MessageBubble) ---
 const MessageBubble = ({ comment, isCurrentUser }: { comment: CommentType, isCurrentUser: boolean }) => {
     const authorName = comment.author_name  || comment.name || "User";
 
@@ -37,13 +35,12 @@ const MessageBubble = ({ comment, isCurrentUser }: { comment: CommentType, isCur
                 width: '100%',
                 mb: 2,
                 gap: 1.5,
-                // כיוון: ב-RTL, 'row' מתחיל מימין (אחרים), 'row-reverse' מתחיל משמאל (אני)
                 flexDirection: isCurrentUser ? 'row-reverse' : 'row',
-                alignItems: 'flex-end' // מיישר את האווטאר למטה
+                alignItems: 'flex-end' 
             }}>
                 <Avatar sx={{
                     width: 32, height: 32,
-                    bgcolor: isCurrentUser ? '#64B5F6' : '#90A4AE', // צבעים פסטליים
+                    bgcolor: isCurrentUser ? '#64B5F6' : '#90A4AE', 
                     fontSize: '0.8rem',
                     boxShadow: '0 2px 5px rgba(0,0,0,0.1)'
                 }}>
@@ -51,7 +48,6 @@ const MessageBubble = ({ comment, isCurrentUser }: { comment: CommentType, isCur
                 </Avatar>
 
                 <Box sx={{ maxWidth: '70%', display: 'flex', flexDirection: 'column' }}>
-                    {/* שם + שעה */}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5, px: 1, flexDirection: isCurrentUser ? 'row-reverse' : 'row' }}>
                         <Typography variant="caption" sx={{ fontWeight: 700, color: '#546E7A' }}>
                             {authorName}
@@ -61,13 +57,13 @@ const MessageBubble = ({ comment, isCurrentUser }: { comment: CommentType, isCur
                         </Typography>
                     </Box>
 
-                    {/* בועת ההודעה */}
+                  
                     <Paper elevation={0} sx={{
                         p: 2,
-                        bgcolor: isCurrentUser ? '#E3F2FD' : '#FFFFFF', // שלי = תכלת בהיר, אחר = לבן
+                        bgcolor: isCurrentUser ? '#E3F2FD' : '#FFFFFF', 
                         color: '#37474F',
                         borderRadius: 3,
-                        // זנב הבועה
+                    
                         borderBottomLeftRadius: isCurrentUser ? 0 : 20,
                         borderBottomRightRadius: isCurrentUser ? 20 : 0,
                         textAlign: 'right',
@@ -87,7 +83,7 @@ const MessageBubble = ({ comment, isCurrentUser }: { comment: CommentType, isCur
     );
 };
 
-// --- העמוד הראשי ---
+
 const CommentsPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -154,7 +150,7 @@ const CommentsPage = () => {
     );
 
     const isClosed = ticket?.status_name?.toLowerCase() === 'closed' || ticket?.status_name === 'סגור';
-    const statusColor = isClosed ? '#81C784' : '#64B5F6'; // ירוק לסגור, תכלת לפתוח
+    const statusColor = isClosed ? '#81C784' : '#64B5F6'; 
 
     return (
         <Box sx={{ 
@@ -167,11 +163,11 @@ const CommentsPage = () => {
             
             <Container maxWidth="md">
                 
-                {/* --- כפתור חזרה (מחוץ לקופסה) --- */}
+             
                 <Box sx={{ mb: 2, display: 'flex', alignItems: 'center' }}>
                     <Button 
                         onClick={() => navigate('/dashboard/tickets')}
-                        startIcon={<ArrowForwardIcon />} // חץ ימינה
+                        startIcon={<ArrowForwardIcon />} 
                         sx={{ 
                             color: '#6d8a97ff', 
                             fontWeight: 'bold',

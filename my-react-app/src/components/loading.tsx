@@ -11,8 +11,8 @@ function LinearProgressWithLabel({ value }: { value: number }) {
           variant="determinate"
           value={value}
           sx={{
-            height: 7,        // 🔽 יותר נמוך
-            borderRadius: 5,  // ✨ עיגול עדין
+            height: 7,        
+            borderRadius: 5,  
           }}
         />
       </Box>
@@ -36,7 +36,7 @@ export default function LinearWithValueLabel() {
   }, []);
 
   return (
-    <Box sx={{ width: "80%", mx: "auto" }}> {/* ⬅️ יותר רחב */}
+    <Box sx={{ width: "80%", mx: "auto" }}> 
       <LinearProgressWithLabel value={progress} />
     </Box>
   );

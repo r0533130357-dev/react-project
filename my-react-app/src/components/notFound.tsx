@@ -23,7 +23,6 @@ const NotFound = () => {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                // רקע גרדיאנט עדין מאוד
                 background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
                 p: 2
             }}
@@ -32,7 +31,7 @@ const NotFound = () => {
                 <Paper
                     elevation={0}
                     sx={{
-                        ...floatAnimation, // החלת האנימציה
+                        ...floatAnimation,
                         p: { xs: 4, md: 8 },
                         textAlign: 'center',
                         borderRadius: '32px',
@@ -44,7 +43,7 @@ const NotFound = () => {
                         overflow: 'hidden'
                     }}
                 >
-                    {/* אלמנט דקורטיבי ברקע */}
+
                     <SearchOffIcon sx={{
                         position: 'absolute',
                         top: '-10%',
@@ -55,7 +54,6 @@ const NotFound = () => {
                         pointerEvents: 'none'
                     }} />
 
-                    {/* האייקון המרכזי */}
                     <Box sx={{ 
                         display: 'inline-flex', 
                         p: 3, 
@@ -68,14 +66,13 @@ const NotFound = () => {
                         <SearchOffIcon sx={{ fontSize: 80 }} />
                     </Box>
 
-                    {/* טקסט ה-404 הגדול */}
+               
                     <Typography 
                         variant="h1" 
                         sx={{ 
                             fontWeight: 900, 
                             fontSize: { xs: '6rem', md: '8rem' },
                             lineHeight: 1,
-                            // טקסט עם גרדיאנט
                             background: 'linear-gradient(45deg, #1976d2 30%, #42a5f5 90%)',
                             WebkitBackgroundClip: 'text',
                             WebkitTextFillColor: 'transparent',
@@ -93,7 +90,6 @@ const NotFound = () => {
                         מצטערים, אבל הקישור שלחצת עליו כנראה שבור או שהדף הוסר. בוא נחזיר אותך למקום מבטחים.
                     </Typography>
 
-                    {/* כפתורי פעולה */}
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center">
                         <Button
                             variant="contained"
@@ -114,7 +110,7 @@ const NotFound = () => {
                             variant="outlined"
                             size="large"
                             startIcon={<ArrowForwardIcon />}
-                            onClick={() => navigate(-1)} // חזרה לדף הקודם
+                            onClick={() => navigate(-1)} 
                             sx={{ 
                                 borderRadius: '12px', 
                                 py: 1.5, px: 4, 

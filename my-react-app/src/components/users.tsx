@@ -80,8 +80,6 @@ const Users = () => {
 
   return (
     <Container maxWidth="lg" sx={{ mt: 2, mb: 8 }}>
-      
-      {/* --- כותרת וכפתור הוספה --- */}
       <Box sx={{ 
           display: 'flex', 
           justifyContent: 'space-between', 
@@ -131,8 +129,6 @@ const Users = () => {
       <Box sx={{ mb: 4 }}>
          <Outlet />
       </Box>
-
-      {/* --- טבלה (ללא עמודת פעולות) --- */}
       <TableContainer
         component={Paper}
         elevation={0}
@@ -198,7 +194,6 @@ const Users = () => {
                         {new Date(user.created_at).toLocaleDateString('he-IL')}
                     </TableCell>
                     
-                    {/* תא עמודת פעולות הוסר מכאן */}
                   </TableRow>
                 ))
             )}

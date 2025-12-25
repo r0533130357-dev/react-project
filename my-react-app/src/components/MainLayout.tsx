@@ -22,11 +22,8 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
     logout();
     navigate("/login");
   };
-
-  // פונקציית עזר לבדיקה אם כפתור פעיל (כדי לצבוע אותו)
   const isActive = (path: string) => location.pathname.includes(path);
 
-  // כפתור תפריט מעוצב
   const NavButton = ({ label, icon, path, onClick }: any) => {
       const active = isActive(path);
       return (
@@ -73,8 +70,6 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
       <AppBar position="sticky" color="default" elevation={0} sx={{ bgcolor: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid #eaeaea' }}>
         <Container maxWidth="xl">
           <Toolbar disableGutters sx={{ justifyContent: 'space-between', py: 1 }}>
-            
-            {/* 1. צד שמאל: התחברות / הרשמה / התנתקות */}
             <Box sx={{ flex: 1, display: 'flex', justifyContent: 'flex-start' }}>
               {!user ? (
                 <Stack direction="row" spacing={2}>
@@ -115,14 +110,11 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
               )}
             </Box>
 
-            {/* 2. אמצע: תפריט ניווט מלא (מוסתר במובייל) */}
             <Box sx={{ flex: 3, display: { xs: 'none', md: 'flex' }, justifyContent: 'center' }}>
                 <Stack direction="row" spacing={0.5} sx={{ bgcolor: '#f5f5f5', p: 0.5, borderRadius: '16px' }}>
-                    
-                    {/* כפתורים קבועים */}
+                  
                     <NavButton label="בית" icon={<HomeIcon />} path="/" />
                     
-                    {/* כפתורי מנהל */}
                     {user?.role === 'admin' && (
                         <>
                             <NavButton label="דשבורד" icon={<DashboardIcon />} path="/dashboard" />
@@ -131,8 +123,6 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
                             <NavButton label="סטטוסים" icon={<LowPriorityIcon />} path="/dashboard/prioritiesAndStatuses" />
                         </>
                     )}
-
-                    {/* כפתורי לקוח */}
                     {user?.role === 'customer' && (
                         <>
                             <NavButton label="דשבורד" icon={<DashboardIcon />} path="/dashboard" />
@@ -141,7 +131,6 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
                         </>
                     )}
 
-                    {/* כפתורי נציג */}
                     {user?.role === 'agent' && (
                         <>
                             <NavButton label="דשבורד" icon={<DashboardIcon />} path="/dashboard" />
@@ -152,7 +141,6 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
                 </Stack>
             </Box>
 
-            {/* 3. צד ימין: לוגו */}
             <Box sx={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
                 <BrandLogo />
             </Box>

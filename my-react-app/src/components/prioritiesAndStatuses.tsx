@@ -18,11 +18,9 @@ const PrioritiesAndStatuses = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                // הבאת עדיפויות
+               
                 const prioritiesData = await GetPrioritiesApi();
                 setPriorities(prioritiesData);
-
-                // הבאת סטטוסים
                 const statusesData = await GetStatusesApi();
                 setStatuses(statusesData);
             } catch (error) {
@@ -158,8 +156,6 @@ const PrioritiesAndStatuses = () => {
             className="p-6 bg-gray-50 min-h-screen"
         >
             <div className="max-w-5xl mx-auto">
-                
-                {/* --- כאן השינוי היחיד: החלפת הכותרת הישנה בכותרת המעוצבת --- */}
                 <Box sx={{ 
                     display: 'flex', 
                     alignItems: 'center', 
@@ -187,11 +183,9 @@ const PrioritiesAndStatuses = () => {
                         </Box>
                     </Box>
                 </Box>
-                {/* --- סוף השינוי --- */}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
-                    {/* --- כרטיס עדיפויות (ללא שינוי) --- */}
                     <Paper elevation={0} className="rounded-xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-300">
                         <div className="flex justify-between items-center p-4 bg-white border-b border-gray-100">
                             <div className="flex items-center gap-2">
@@ -224,8 +218,6 @@ const PrioritiesAndStatuses = () => {
                             )}
                         </List>
                     </Paper>
-
-                    {/* --- כרטיס סטטוסים (ללא שינוי) --- */}
                     <Paper elevation={0} className="rounded-xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-300">
                         <div className="flex justify-between items-center p-4 bg-white border-b border-gray-100">
                             <div className="flex items-center gap-2">

@@ -1,24 +1,23 @@
 import { useAuth } from "../context/AuthContext";
-import { Grid, Paper, Typography, Box, Avatar, Container, Divider } from "@mui/material";
-import { Outlet, useNavigate, useLocation } from "react-router-dom";
+import {  Paper, Typography, Box, Avatar, Container } from "@mui/material";
+import { Outlet, useNavigate, useMatch } from "react-router-dom";
 import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import LowPriorityIcon from '@mui/icons-material/LowPriority';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
+import Grid from "@mui/material/Grid";
+
+
+
 
 const AdminDashboard = () => {
     const context = useAuth();
     const navigate = useNavigate();
-    const location = useLocation();
+   const isMainDashboard = !!useMatch("/dashboard")
 
-    // בדיקה: האם אנחנו בדף הראשי של הדשבורד?
-    // אם הנתיב הוא בדיוק "/dashboard", סימן שלא נבחרה שום קטגוריה
-    const isMainDashboard = location.pathname === "/dashboard";
+    if (!context?.user) {navigate('/login'); return;}
 
-    if (!context?.user) return <div>Please Login</div>;
-
-    // רכיב כרטיסיית תפריט
     const MenuCard = ({ title, subtitle, icon, color, onClick }: any) => (
         <Paper
             elevation={0}
@@ -132,7 +131,7 @@ const AdminDashboard = () => {
                     {/* --- כרטיסיות תפריט --- */}
                     <Box sx={{ mt: -12, px: { xs: 0, md: 4 }, position: 'relative', zIndex: 2 }}>
                         <Grid container spacing={4} justifyContent="center" alignItems="stretch">
-                            <Grid item xs={12} md={4}>
+                            <Grid size={{xs:12, md:3}}>
                                 <MenuCard
                                     title="ניהול טיקטים"
                                     subtitle="מעקב וטיפול בפניות"
@@ -141,7 +140,7 @@ const AdminDashboard = () => {
                                     onClick={() => navigate("tickets")}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={4}>
+                              <Grid size={{xs:12, md:3}}>
                                 <MenuCard
                                     title="ניהול משתמשים"
                                     subtitle="צוות ולקוחות"
@@ -150,7 +149,7 @@ const AdminDashboard = () => {
                                     onClick={() => navigate("users")}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={4}>
+                             <Grid size={{xs:12, md:3}}>
                                 <MenuCard
                                     title="סטטוסים"
                                     subtitle="הגדרות מערכת"
